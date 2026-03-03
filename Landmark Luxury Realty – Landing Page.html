@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>The Bourdillon — Landmark Luxury Realty</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --gold:#C9A84C;--gold-l:#E8C97A;--gold-d:#8a6d2f;
+  --black:#080808;--dark:#0e0e0e;--dark2:#161616;--dark3:#1f1e1c;
+  --white:#f5f0e8;--muted:#888070;--border:rgba(201,168,76,.18);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--white);font-family:'Montserrat',sans-serif;font-weight:300;overflow-x:hidden}
+
+/* ── EDITOR BAR ── */
+#editor-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:9999;
+  background:#0a0a0a;border-top:2px solid var(--gold);
+  padding:.75rem 1.2rem;
+  display:flex;align-items:center;justify-content:space-between;gap:.8rem;
+}
+.eb-label{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);white-space:nowrap;flex-shrink:0}
+.eb-hint{font-size:.52rem;color:var(--muted);flex:1;line-height:1.4}
+#btn-dl{
+  background:var(--gold);color:var(--black);border:none;
+  font-family:'Montserrat',sans-serif;font-size:.58rem;font-weight:700;
+  letter-spacing:.2em;text-transform:uppercase;
+  padding:.7rem 1.2rem;cursor:pointer;white-space:nowrap;flex-shrink:0;
+  border-radius:2px;transition:background .2s;
+}
+#btn-dl:hover{background:var(--gold-l)}
+
+/* ── FILE INPUTS — hidden, triggered by label ── */
+.file-inp{display:none}
+
+/* ── UPLOAD ZONE ── */
+/* Every image slot is a <label> wrapping a hidden <input type=file>.
+   Labels are natively clickable on all mobile browsers — no JS needed. */
+.uzone{
+  display:block;width:100%;height:100%;
+  position:relative;cursor:pointer;overflow:hidden;
+  background:var(--dark2);
+}
+.uzone img{
+  display:none;width:100%;height:100%;
+  object-fit:cover;object-position:center;
+  transition:transform .6s ease;
+}
+.uzone.filled img{display:block}
+.uzone:hover img{transform:scale(1.05)}
+.uzone .hint{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:2px dashed rgba(201,168,76,.35);
+  transition:opacity .3s;pointer-events:none;
+}
+.uzone.filled .hint{opacity:0}
+.uzone.filled:hover .hint{opacity:1;background:rgba(8,8,8,.65)}
+.hint .ico{font-size:1.8rem;margin-bottom:.4rem}
+.hint .txt{font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);text-align:center;line-height:1.6}
+.hint .sub{font-size:.48rem;color:var(--muted);margin-top:.25rem;text-align:center}
+
+/* ── HEADER ── */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1.2rem 2.5rem;transition:background .4s;
+}
+header.scrolled{background:rgba(8,8,8,.97);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.logo{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:.95rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);text-decoration:none;line-height:1.3}
+.logo small{display:block;font-size:.46rem;letter-spacing:.45em;color:var(--muted);margin-top:2px}
+.hcta{font-size:.52rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);border:1px solid var(--border);padding:.55rem 1.1rem;text-decoration:none;transition:all .3s;white-space:nowrap}
+.hcta:hover{background:var(--gold);color:var(--black)}
+
+/* ── HERO ── */
+.hero{position:relative;height:100vh;min-height:600px;display:flex;align-items:flex-end;overflow:hidden}
+
+/* Hero upload zone fills the entire background */
+#hz{position:absolute;inset:0;z-index:0}
+#hz img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
+
+.hero-overlay{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    linear-gradient(to right, rgba(8,8,8,.9) 0%, rgba(8,8,8,.55) 55%, rgba(8,8,8,.25) 100%),
+    linear-gradient(to top,   rgba(8,8,8,.97) 0%, rgba(8,8,8,.0)  48%);
+}
+
+/* Hero content sits above overlay — pointer-events only on interactive elements */
+.hero-body{
+  position:relative;z-index:2;
+  width:100%;padding:0 2.5rem 5.5rem;
+  /* allow pointer events to pass through to #hz where there's no text */
+  pointer-events:none;
+}
+.hero-body *{pointer-events:auto}
+
+/* "Tap here" hero upload button — sits in top-right of hero, always accessible */
+#hero-upload-btn{
+  position:absolute;top:80px;right:1.5rem;z-index:10;
+  background:rgba(201,168,76,.15);border:1.5px dashed var(--gold);
+  padding:.55rem 1rem;border-radius:2px;cursor:pointer;
+  display:flex;align-items:center;gap:.5rem;
+  transition:background .3s;
+}
+#hero-upload-btn:hover{background:rgba(201,168,76,.28)}
+#hero-upload-btn .hbu-icon{font-size:1rem}
+#hero-upload-btn .hbu-text{font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);line-height:1.4}
+#hero-upload-btn.has-photo .hbu-text::before{content:'✓ ';color:#6c4}
+
+.eyebrow{font-size:.52rem;letter-spacing:.48em;text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem;display:flex;align-items:center;gap:.8rem}
+.eyebrow::before{content:'';display:inline-block;width:28px;height:1px;background:var(--gold);flex-shrink:0}
+.hero h1{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(2.4rem,6vw,4.8rem);line-height:1.05;color:var(--white)}
+.hero h1 em{font-style:italic;color:var(--gold-l)}
+.hloc{font-size:.52rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin:1.2rem 0 1.6rem;display:flex;align-items:center;gap:.6rem}
+.hloc svg{width:10px;height:10px;fill:var(--gold);flex-shrink:0}
+.hprice{font-family:'Cormorant Garamond',serif;font-size:clamp(1.5rem,4vw,2.1rem);font-weight:300;color:var(--gold);margin-bottom:2rem}
+.hprice sup{font-size:.85rem;vertical-align:super}
+.hstats{display:flex;flex-wrap:wrap;gap:1.5rem 2rem;margin-bottom:2rem;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:1rem 0}
+.hstat .v{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:300;color:var(--white);display:block}
+.hstat .l{font-size:.45rem;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);margin-top:2px;display:block}
+.hacts{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.btn-gold{background:var(--gold);color:var(--black);font-family:'Montserrat',sans-serif;font-size:.55rem;font-weight:700;letter-spacing:.28em;text-transform:uppercase;padding:.9rem 1.8rem;border:none;cursor:pointer;transition:all .3s;text-decoration:none;display:inline-block}
+.btn-gold:hover{background:var(--gold-l);transform:translateY(-2px)}
+.btn-ghost{color:var(--white);font-size:.55rem;letter-spacing:.28em;text-transform:uppercase;text-decoration:none;padding:.9rem 0;border-bottom:1px solid var(--border);transition:all .3s}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ── TRUST ── */
+.trust{background:var(--dark3);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:2.2rem 2.5rem;display:flex;justify-content:center;align-items:center;gap:3rem;flex-wrap:wrap}
+.ti{text-align:center}
+.tn{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;color:var(--gold);display:block}
+.td{font-size:.48rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.tsep{width:1px;height:40px;background:var(--border)}
+
+/* ── FEATURES ── */
+.features{background:var(--dark);padding:5rem 2.5rem;border-bottom:1px solid var(--border)}
+.sl{font-size:.5rem;letter-spacing:.48em;text-transform:uppercase;color:var(--gold);text-align:center;margin-bottom:.8rem}
+.st{font-family:'Cormorant Garamond',serif;font-size:clamp(1.7rem,3vw,2.6rem);font-weight:300;text-align:center;margin-bottom:.5rem;color:var(--white)}
+.ss{font-size:.65rem;color:var(--muted);text-align:center;margin-bottom:3rem;line-height:1.9;max-width:500px;margin-left:auto;margin-right:auto}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;max-width:1050px;margin:0 auto}
+.fc{background:var(--dark2);padding:2rem 1.8rem;border:1px solid var(--border);transition:all .4s;position:relative;overflow:hidden}
+.fc::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.fc:hover{background:var(--dark3);transform:translateY(-3px)}
+.fc:hover::before{transform:scaleX(1)}
+.fi{width:30px;height:30px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;font-size:.85rem}
+.fc h3{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:400;margin-bottom:.5rem;color:var(--white)}
+.fc p{font-size:.62rem;color:var(--muted);line-height:1.8}
+
+/* ── GALLERY ── */
+.gal{padding:5rem 2.5rem;background:var(--black)}
+.ggrid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:250px 250px;gap:4px;max-width:1100px;margin:0 auto 1rem}
+.gi{position:relative;overflow:hidden}
+.gi:first-child{grid-row:1/3}
+.gi .uzone{width:100%;height:100%}
+.gcap{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(8,8,8,.85),transparent);padding:.9rem .8rem .6rem;font-size:.48rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);opacity:0;transform:translateY(5px);transition:all .3s;z-index:10;pointer-events:none}
+.gi:hover .gcap{opacity:1;transform:translateY(0)}
+.gnote{text-align:center;font-size:.55rem;color:var(--muted);letter-spacing:.1em;font-style:italic;margin-top:1rem}
+
+/* ── FORM ── */
+.formsec{background:var(--dark);padding:5rem 2.5rem 8rem;border-top:1px solid var(--border)}
+.fwrap{max-width:980px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start}
+.vps{margin-top:1.8rem;display:flex;flex-direction:column;gap:.9rem}
+.vp{display:flex;align-items:flex-start;gap:.7rem}
+.vic{width:16px;height:16px;border:1px solid var(--gold-d);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.52rem;color:var(--gold);margin-top:1px}
+.vt{font-size:.65rem;color:var(--muted);line-height:1.6}
+.vt strong{color:var(--white);font-weight:400}
+.fcard{background:var(--dark2);border:1px solid var(--border);padding:2.2rem;position:relative}
+.fcard::before{content:'';position:absolute;top:0;left:0;width:40px;height:2px;background:var(--gold)}
+.fh{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:300;margin-bottom:.25rem;color:var(--white)}
+.fsub{font-size:.56rem;color:var(--muted);margin-bottom:1.8rem}
+.fg2{margin-bottom:1rem}
+.fg2 label{display:block;font-size:.48rem;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem}
+.fg2 input,.fg2 select{width:100%;background:var(--dark3);border:1px solid var(--border);color:var(--white);padding:.8rem .9rem;font-family:'Montserrat',sans-serif;font-size:.7rem;font-weight:300;outline:none;transition:border-color .3s;-webkit-appearance:none;appearance:none}
+.fg2 select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23C9A84C' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .9rem center;cursor:pointer}
+.fg2 select option{background:var(--dark2)}
+.fg2 input:focus,.fg2 select:focus{border-color:var(--gold-d);background:rgba(201,168,76,.03)}
+.fg2 input::placeholder{color:#555}
+.fsbtn{width:100%;background:var(--gold);color:var(--black);border:none;padding:.95rem;font-family:'Montserrat',sans-serif;font-size:.58rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;cursor:pointer;transition:all .3s;margin-top:.4rem}
+.fsbtn:hover{background:var(--gold-l);transform:translateY(-2px)}
+.fdisc{font-size:.5rem;color:#444;text-align:center;margin-top:.9rem;line-height:1.6}
+.fsuccess{display:none;text-align:center;padding:1.8rem 1rem}
+.fsico{width:48px;height:48px;border:1px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;font-size:1.2rem;color:var(--gold)}
+.fsuccess h3{font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:300;color:var(--white);margin-bottom:.6rem}
+.fsuccess p{font-size:.65rem;color:var(--muted);line-height:1.7}
+
+/* ── FOOTER ── */
+footer{background:var(--black);padding:2.5rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.5rem}
+.flogo{font-family:'Cormorant Garamond',serif;font-size:.95rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:300}
+.fcopy{font-size:.48rem;color:var(--muted);letter-spacing:.1em}
+.fcon{font-size:.55rem;color:var(--muted);text-align:right;line-height:1.9}
+.fcon a{color:var(--gold);text-decoration:none}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeDown{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sp{0%,100%{opacity:0}50%{opacity:1}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+
+/* ── MOBILE ── */
+@media(max-width:700px){
+  header{padding:1rem 1.2rem}
+  .hcta{display:none}
+  .hero-body{padding:0 1.2rem 5.5rem}
+  .hero h1{font-size:2.2rem}
+  .eyebrow{font-size:.45rem}
+  .hloc{font-size:.45rem;letter-spacing:.2em}
+  .hprice{font-size:1.5rem}
+  .hstats{gap:1rem 1.5rem}
+  .hstat .v{font-size:1.3rem}
+  #hero-upload-btn{top:70px;right:1rem;padding:.45rem .8rem}
+  .trust{gap:1.5rem;padding:1.8rem 1.2rem}
+  .tsep{display:none}
+  .features{padding:3.5rem 1.2rem}
+  .fgrid{grid-template-columns:1fr 1fr}
+  .gal{padding:3.5rem 1.2rem}
+  .ggrid{grid-template-columns:1fr 1fr;grid-template-rows:160px 160px 160px}
+  .gi:first-child{grid-row:auto;grid-column:1/3}
+  .formsec{padding:3.5rem 1.2rem 8rem}
+  .fwrap{grid-template-columns:1fr;gap:2.5rem}
+  footer{flex-direction:column;text-align:center;padding:2rem 1.2rem}
+  .fcon{text-align:center}
+  #editor-bar{padding:.6rem 1rem;gap:.6rem}
+  .eb-hint{display:none}
+}
+@media(max-width:400px){
+  .fgrid{grid-template-columns:1fr}
+  .hero h1{font-size:1.9rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════ EDITOR BAR ════════════════ -->
+<div id="editor-bar">
+  <span class="eb-label">📸 Edit Mode</span>
+  <span class="eb-hint">Tap any photo box to pick from your gallery.</span>
+  <button id="btn-dl" onclick="downloadPage()">⬇ Download Page</button>
+</div>
+
+<!-- ════════════════ HEADER ════════════════ -->
+<header id="hdr">
+  <a href="#" class="logo">Landmark Luxury Realty<small>Lagos, Nigeria</small></a>
+  <a href="#inquire" class="hcta">Request Private Showing</a>
+</header>
+
+<!-- ════════════════ HERO ════════════════ -->
+<section class="hero">
+
+  <!-- Background photo zone — fills entire hero -->
+  <label id="hz" class="uzone" for="f-hero">
+    <img id="img-hero" src="" alt="The Bourdillon"/>
+    <div class="hint">
+      <div class="ico">🏙</div>
+      <div class="txt">Tap anywhere here<br>to add Hero Background</div>
+      <div class="sub">Fills the full-screen background</div>
+    </div>
+  </label>
+  <input class="file-inp" id="f-hero" type="file" accept="image/*" onchange="loadImg(this,'img-hero','hz','hero-upload-btn')"/>
+
+  <div class="hero-overlay"></div>
+
+  <!-- Floating upload button for hero (easier to tap on mobile) -->
+  <label id="hero-upload-btn" for="f-hero">
+    <span class="hbu-icon">📷</span>
+    <span class="hbu-text">Tap to change<br>hero background</span>
+  </label>
+
+  <div class="hero-body">
+    <p class="eyebrow">Exclusive Off-Market Listing · Ikoyi, Lagos</p>
+    <h1><em>The</em><br>Bourdillon</h1>
+    <p class="hloc">
+      <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+      Bourdillon Road, Ikoyi — Lagos State, Nigeria
+    </p>
+    <p class="hprice"><sup>₦</sup>480,000,000</p>
+    <div class="hstats">
+      <div class="hstat"><span class="v">5</span><span class="l">Bedrooms</span></div>
+      <div class="hstat"><span class="v">6</span><span class="l">Bathrooms</span></div>
+      <div class="hstat"><span class="v">850m²</span><span class="l">Floor Area</span></div>
+      <div class="hstat"><span class="v">2</span><span class="l">Car Ports</span></div>
+    </div>
+    <div class="hacts">
+      <a href="#inquire" class="btn-gold">Schedule Viewing</a>
+      <a href="#details" class="btn-ghost">Explore Property →</a>
+    </div>
+  </div>
+
+</section>
+
+<!-- ════════════════ TRUST ════════════════ -->
+<div class="trust reveal">
+  <div class="ti"><span class="tn">12+</span><span class="td">Years in Luxury Real Estate</span></div>
+  <div class="tsep"></div>
+  <div class="ti"><span class="tn">₦8B+</span><span class="td">Properties Sold</span></div>
+  <div class="tsep"></div>
+  <div class="ti"><span class="tn">200+</span><span class="td">Satisfied Clients</span></div>
+  <div class="tsep"></div>
+  <div class="ti"><span class="tn">Lekki · Ikoyi</span><span class="td">Our Primary Markets</span></div>
+</div>
+
+<!-- ════════════════ FEATURES ════════════════ -->
+<section class="features" id="details">
+  <p class="sl reveal">Property Highlights</p>
+  <h2 class="st reveal">The Address That Needs No Introduction</h2>
+  <p class="ss reveal">Bourdillon Road is Lagos's most storied address — home to the city's most private residents, its most coveted real estate, and this rare opportunity.</p>
+  <div class="fgrid">
+    <div class="fc reveal"><div class="fi">✦</div><h3>Lagoon Views</h3><p>Unobstructed panoramic views of the Lagos Lagoon from every principal room.</p></div>
+    <div class="fc reveal"><div class="fi">◈</div><h3>Smart Home</h3><p>Full Crestron automation — climate, lighting, security and entertainment in one panel.</p></div>
+    <div class="fc reveal"><div class="fi">❖</div><h3>Infinity Pool</h3><p>A heated 14-metre infinity pool terrace with pool house, sun deck, and bar pavilion.</p></div>
+    <div class="fc reveal"><div class="fi">◆</div><h3>Chef's Kitchen</h3><p>Gaggenau appliances, Calacatta marble countertops, butler's pantry and catering kitchen.</p></div>
+    <div class="fc reveal"><div class="fi">✧</div><h3>Private Cinema</h3><p>10-seat cinema with Dolby Atmos surround sound and 4K laser projection.</p></div>
+    <div class="fc reveal"><div class="fi">⬡</div><h3>24/7 Security</h3><p>Biometric access, full CCTV, on-site personnel and personal concierge.</p></div>
+  </div>
+</section>
+
+<!-- ════════════════ GALLERY ════════════════ -->
+<section class="gal" id="gallery">
+  <p class="sl reveal">Visual Tour</p>
+  <h2 class="st reveal">Inside The Bourdillon</h2>
+  <p class="ss reveal">Tap each panel to add your property photos directly from your gallery.</p>
+
+  <div class="ggrid reveal">
+
+    <!-- Exterior — tall left panel -->
+    <div class="gi">
+      <label class="uzone" for="f-ext">
+        <img id="img-ext" src="" alt="Exterior"/>
+        <div class="hint"><div class="ico">🏛</div><div class="txt">Tap to add<br>Exterior Photo</div></div>
+      </label>
+      <input class="file-inp" id="f-ext" type="file" accept="image/*" onchange="loadImg(this,'img-ext',this.previousElementSibling)"/>
+      <div class="gcap">Exterior</div>
+    </div>
+
+    <!-- Bedroom -->
+    <div class="gi">
+      <label class="uzone" for="f-bed">
+        <img id="img-bed" src="" alt="Master Suite"/>
+        <div class="hint"><div class="ico">🛏</div><div class="txt">Tap to add<br>Bedroom Photo</div></div>
+      </label>
+      <input class="file-inp" id="f-bed" type="file" accept="image/*" onchange="loadImg(this,'img-bed',this.previousElementSibling)"/>
+      <div class="gcap">Master Suite</div>
+    </div>
+
+    <!-- Living Room -->
+    <div class="gi">
+      <label class="uzone" for="f-liv">
+        <img id="img-liv" src="" alt="Living Room"/>
+        <div class="hint"><div class="ico">🛋</div><div class="txt">Tap to add<br>Living Room Photo</div></div>
+      </label>
+      <input class="file-inp" id="f-liv" type="file" accept="image/*" onchange="loadImg(this,'img-liv',this.previousElementSibling)"/>
+      <div class="gcap">Grand Living Room</div>
+    </div>
+
+    <!-- Pool -->
+    <div class="gi">
+      <label class="uzone" for="f-pool">
+        <img id="img-pool" src="" alt="Pool"/>
+        <div class="hint"><div class="ico">🏊</div><div class="txt">Tap to add<br>Pool Photo</div></div>
+      </label>
+      <input class="file-inp" id="f-pool" type="file" accept="image/*" onchange="loadImg(this,'img-pool',this.previousElementSibling)"/>
+      <div class="gcap">Infinity Pool Terrace</div>
+    </div>
+
+    <!-- Kitchen -->
+    <div class="gi">
+      <label class="uzone" for="f-kit">
+        <img id="img-kit" src="" alt="Kitchen"/>
+        <div class="hint"><div class="ico">👨‍🍳</div><div class="txt">Tap to add<br>Kitchen Photo</div></div>
+      </label>
+      <input class="file-inp" id="f-kit" type="file" accept="image/*" onchange="loadImg(this,'img-kit',this.previousElementSibling)"/>
+      <div class="gcap">Chef's Kitchen</div>
+    </div>
+
+  </div>
+  <p class="gnote reveal">Full photography available upon verified inquiry · Additional images shared under NDA</p>
+</section>
+
+<!-- ════════════════ FORM ════════════════ -->
+<section class="formsec" id="inquire">
+  <div class="fwrap">
+    <div class="reveal">
+      <p class="sl" style="text-align:left">Private Inquiry</p>
+      <h2 class="st" style="text-align:left;font-size:1.9rem">This Property<br>Won't Wait</h2>
+      <p class="ss" style="text-align:left;margin-left:0">Serious enquiries only. Mr Segun will personally contact you within 24 hours to arrange a private showing.</p>
+      <div class="vps">
+        <div class="vp"><div class="vic">✓</div><div class="vt"><strong>Exclusive Access</strong> — Not publicly listed. You're here because you qualify.</div></div>
+        <div class="vp"><div class="vic">✓</div><div class="vt"><strong>No Obligation</strong> — Viewing requests carry zero commitment.</div></div>
+        <div class="vp"><div class="vic">✓</div><div class="vt"><strong>Full Discretion</strong> — Your information is never shared.</div></div>
+        <div class="vp"><div class="vic">✓</div><div class="vt"><strong>24-Hour Response</strong> — Mr Segun will reach you within one business day.</div></div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="fcard">
+        <h3 class="fh">Request a Private Showing</h3>
+        <p class="fsub">All fields required to proceed.</p>
+        <form action="https://formspree.io/f/YOUR_FORMSPREE_ID" method="POST" id="the-form">
+          <input type="hidden" name="_subject" value="New Viewing Request — The Bourdillon"/>
+          <div class="fg2"><label for="nm">Full Name</label><input type="text" id="nm" name="name" placeholder="e.g. Adebola Williams" required/></div>
+          <div class="fg2"><label for="em">Email Address</label><input type="email" id="em" name="email" placeholder="your@email.com" required/></div>
+          <div class="fg2"><label for="ph">Phone Number</label><input type="tel" id="ph" name="phone" placeholder="+234 800 000 0000"/></div>
+          <div class="fg2">
+            <label for="bgt">Investment Budget</label>
+            <select id="bgt" name="budget" required>
+              <option value="" disabled selected>— Select budget range —</option>
+              <option>Below ₦100 Million</option>
+              <option>₦100M – ₦200M</option>
+              <option>₦200M – ₦350M</option>
+              <option>₦350M – ₦500M</option>
+              <option>₦500M and above</option>
+            </select>
+          </div>
+          <button type="submit" class="fsbtn">Request My Private Showing</button>
+          <p class="fdisc">By submitting, you confirm your information is accurate. We respect your privacy.</p>
+        </form>
+        <div class="fsuccess" id="ok">
+          <div class="fsico">✓</div>
+          <h3>Enquiry Received</h3>
+          <p>Thank you. Mr Segun will contact you within 24 hours to arrange your private viewing.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════ FOOTER ════════════════ -->
+<footer>
+  <div class="flogo">Landmark Luxury Realty</div>
+  <p class="fcopy">© 2025 Landmark Luxury Realty · Lagos, Nigeria</p>
+  <div class="fcon">
+    <p><a href="mailto:landlmarkrealtysegun@gmail.com">landlmarkrealtysegun@gmail.com</a></p>
+    <p><a href="tel:+2348056154054">+234 805 615 4054</a></p>
+  </div>
+</footer>
+
+<script>
+/* ── Scroll ── */
+const hdr=document.getElementById('hdr');
+window.addEventListener('scroll',()=>hdr.classList.toggle('scrolled',window.scrollY>60));
+
+/* ── Reveal ── */
+const obs=new IntersectionObserver(es=>{
+  es.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),i*60);obs.unobserve(e.target);}});
+},{threshold:.07,rootMargin:'0px 0px -30px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+/* ── Form ── */
+const theForm=document.getElementById('the-form');
+if(theForm){theForm.addEventListener('submit',e=>{
+  if(theForm.action.includes('YOUR_FORMSPREE_ID')){
+    e.preventDefault();
+    theForm.style.display='none';
+    document.getElementById('ok').style.display='block';
+  }
+});}
+
+/* ════════════════════════════════════
+   PHOTO LOADING
+   Uses <label for="..."> — no JS click
+   needed, works natively on all mobile
+════════════════════════════════════ */
+function loadImg(input, imgId, zoneEl){
+  const file=input.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const img=document.getElementById(imgId);
+    img.src=e.target.result;
+    // zoneEl can be element or string id
+    const zone=(typeof zoneEl==='string')
+      ? document.getElementById(zoneEl)
+      : zoneEl;
+    if(zone) zone.classList.add('filled');
+    // Mark hero button too if hero
+    if(imgId==='img-hero'){
+      const hb=document.getElementById('hero-upload-btn');
+      if(hb) hb.classList.add('has-photo');
+    }
+    updateBtn();
+  };
+  reader.readAsDataURL(file);
+}
+
+function updateBtn(){
+  const n=document.querySelectorAll('.uzone.filled').length;
+  const btn=document.getElementById('btn-dl');
+  btn.textContent = n>=6
+    ? '⬇ Download — All Photos Ready!'
+    : `⬇ Download Page (${n}/6 photos added)`;
+}
+
+/* ════════════════════════════════════
+   DOWNLOAD — bakes photos into final HTML
+════════════════════════════════════ */
+function downloadPage(){
+  const clone=document.documentElement.cloneNode(true);
+
+  // Remove editor bar
+  const bar=clone.querySelector('#editor-bar');
+  if(bar) bar.remove();
+
+  // Remove hero upload button
+  const hub=clone.querySelector('#hero-upload-btn');
+  if(hub) hub.remove();
+
+  // Remove all file inputs
+  clone.querySelectorAll('.file-inp').forEach(el=>el.remove());
+
+  // Remove hint overlays
+  clone.querySelectorAll('.hint').forEach(el=>el.remove());
+
+  // Convert labels back to divs so there's no upload behaviour in final page
+  clone.querySelectorAll('label.uzone').forEach(lbl=>{
+    const div=document.createElement('div');
+    div.className=lbl.className;
+    div.style.cssText=lbl.style.cssText;
+    div.innerHTML=lbl.innerHTML;
+    lbl.parentNode.replaceChild(div,lbl);
+  });
+
+  // Copy live image srcs into clone
+  document.querySelectorAll('.uzone img').forEach(liveImg=>{
+    if(liveImg.src && liveImg.src.startsWith('data:')){
+      const cloneImg=clone.querySelector('#'+liveImg.id);
+      if(cloneImg){
+        cloneImg.src=liveImg.src;
+        cloneImg.style.display='block';
+      }
+    }
+  });
+
+  // Remove bottom padding added for editor bar in formsec
+  const fs=clone.querySelector('.formsec');
+  if(fs) fs.style.paddingBottom='5rem';
+
+  // Strip editor styles from CSS (optional — harmless to leave)
+  // Replace scripts with clean version only
+  clone.querySelectorAll('script').forEach(s=>s.remove());
+  const sc=document.createElement('script');
+  sc.textContent=`
+    const hdr=document.getElementById('hdr');
+    window.addEventListener('scroll',()=>hdr.classList.toggle('scrolled',window.scrollY>60));
+    const obs=new IntersectionObserver(es=>{
+      es.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),i*60);obs.unobserve(e.target);}});
+    },{threshold:.07,rootMargin:'0px 0px -30px 0px'});
+    document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+    const f=document.getElementById('the-form');
+    if(f){f.addEventListener('submit',e=>{
+      if(f.action.includes('YOUR_FORMSPREE_ID')){
+        e.preventDefault();f.style.display='none';
+        document.getElementById('ok').style.display='block';
+      }
+    });}
+  `;
+  clone.querySelector('body').appendChild(sc);
+
+  const html='<!DOCTYPE html>\n'+clone.outerHTML;
+  const blob=new Blob([html],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='The-Bourdillon-Landmark-Realty.html';
+  document.body.appendChild(a);a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
